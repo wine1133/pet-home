@@ -1,0 +1,12 @@
+import { cpSync, mkdirSync, rmSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const here = dirname(fileURLToPath(import.meta.url));
+const frontend = resolve(here, '..');
+const staticDir = resolve(frontend, '..', 'backend', 'src', 'main', 'resources', 'static');
+rmSync(staticDir, { recursive: true, force: true });
+mkdirSync(staticDir, { recursive: true });
+for (const file of ['index.html', 'app.js', 'styles.css']) cpSync(resolve(frontend, 'src', file), resolve(staticDir, file));
+cpSync(resolve(frontend, 'src', 'assets'), resolve(staticDir, 'assets'), { recursive: true });
+cpSync(resolve(frontend, 'vendor'), resolve(staticDir, 'vendor'), { recursive: true });
+console.log('Frontend built to', staticDir);

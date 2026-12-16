@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.pethome.mapper.PetHomeMapper">
+
+  <select id="findAdminByUsername" resultType="map">select id,username,password,nickname,role,status,create_time from sys_admin where username=#{username} and status=1 limit 1</select>
+  <select id="findAdminById" resultType="map">select id,username,password,nickname,role,status,create_time from sys_admin where id=#{id}</select>
+  <select id="selectAdmins" resultType="map">select id,username,nickname,role,status,create_time from sys_admin
+    <where><if test="keyword != null and keyword != ''">and (username like concat('%',#{keyword},'%') or nickname like concat('%',#{keyword},'%'))</if></where>
+    order by id desc</select>
+  <insert id="insertAdmin">insert into sys_admin(username,password,nickname,role,status) values(#{username},#{password},#{nickname},#{role},#{status})</insert>
+  <update id="updateAdmin">update sys_admin set username=#{username},password=#{password},nickname=#{nickname},role=#{role},status=#{status} where id=#{id}</update>
+  <delete id="deleteAdmin">delete from sys_admin where id=#{id} and role!='SUPER_ADMIN'</delete>
+
+  <select id="findUserByUsername" resultType="map">select * from sys_user where username=#{username} and status=1 limit 1</select>
+  <select id="findUserById" resultType="map">select * from sys_user where id=#{id}</select>
+  <select id="selectUsers" resultType="map">select id,username,nickname,phone,avatar,balance,status,create_time from sys_user
+    <where><if test="keyword != null and keyword != ''">and (username like concat('%',#{keyword},'%') or nickname like concat('%',#{keyword},'%') or phone like concat('%',#{keyword},'%'))</if></where>
+    order by id desc</select>
+  <insert id="insertUser">insert into sys_user(username,password,nickname,phone,avatar,balance,status) values(#{username},#{password},#{nickname},#{phone},#{avatar},#{balance},#{status})</insert>
+  <update id="updateUser">update sys_user set username=#{username},password=#{password},nickname=#{nickname},phone=#{phone},avatar=#{avatar},balance=#{balance},status=#{status} where id=#{id}</update>
+  <update id="updateUserPassword">update sys_user set password=#{password} where id=#{id}</update>
+  <update id="updateUserBalance">update sys_user set balance=balance+#{amount} where id=#{id} and balance+#{amount}>=0</update>
+  <delete id="deleteUser">delete from sys_user where id=#{id}</delete>
+
+  <select id="selectPets" resultType="map">select * from pet
+    <where>
+      <if test="status != null and status != ''">and status=#{status}</if>
+      <if test="keyword != null and keyword != ''">and (name like concat('%',#{keyword},'%') or breed like concat('%',#{keyword},'%') or personality like concat('%',#{keyword},'%'))</if>
+    </where> order by id desc</select>
+  <select id="findPetById" resultType="map">select * from pet where id=#{id}</select>
+  <insert id="insertPet">insert into pet(name,category,breed,age,gender,image,health_status,personality,description,status,source) values(#{name},#{category},#{breed},#{age},#{gender},#{image},#{healthStatus},#{personality},#{description},#{status},#{source})</insert>
+  <update id="updatePet">update pet set name=#{name},category=#{category},breed=#{breed},age=#{age},gender=#{gender},image=#{image},health_status=#{healthStatus},personality=#{personality},description=#{description},status=#{status},source=#{source} where id=#{id}</update>
+  <update id="updatePetStatus">update pet set status=#{status} where id=#{id}</update>
+  <delete id="deletePet">delete from pet where id=#{id}</delete>
+
+  <select id="selectRooms" resultType="map">select * from pet_room <where><if test="status != null and status != ''">status=#{status}</if></where> order by id desc</select>
+  <select id="findRoomById" resultType="map">select * from pet_room where id=#{id}</select>
+  <insert id="insertRoom">insert into pet_room(room_no,room_type,price_per_day,image,description,status) values(#{roomNo},#{roomType},#{pricePerDay},#{image},#{description},#{status})</insert>
+  <update id="updateRoom">update pet_room set room_no=#{roomNo},room_type=#{roomType},price_per_day=#{pricePerDay},image=#{image},description=#{description},status=#{status} where id=#{id}</update>
+  <update id="updateRoomStatus">update pet_room set status=#{status} where id=#{id}</update>
+  <delete id="deleteRoom">delete from pet_room where id=#{id}</delete>
+
+  <select id="selectAdoptions" resultType="map">select a.*,u.nickname as userName,p.name as petName,p.image as petImage,p.breed as petBreed from pet_adoption a left join sys_user u on a.user_id=u.id left join pet p on a.pet_id=p.id
+    <where><if test="userId != null">and a.user_id=#{userId}</if><if test="status != null and status != ''">and a.status=#{status}</if></where> order by a.id desc</select>
+  <select id="findAdoptionById" resultType="map">select * from pet_adoption where id=#{id}</select>
+  <insert id="insertAdoption">insert into pet_adoption(user_id,pet_id,reason,status) values(#{userId},#{petId},#{reason},#{status})</insert>
+  <update id="updateAdoptionStatus">update pet_adoption set status=#{status},audit_remark=#{remark},audit_time=now() where id=#{id}</update>
+  <select id="findPendingAdoption" resultType="map">select id from pet_adoption where user_id=#{userId} and pet_id=#{petId} and status in ('PENDING','APPROVED') limit 1</select>
+
+  <select id="selectFosterings" resultType="map">select f.*,u.nickname as userName,r.room_no as roomNo from pet_fostering f left join sys_user u on f.user_id=u.id left join pet_room r on f.room_id=r.id
+    <where><if test="userId != null">and f.user_id=#{userId}</if><if test="status != null and status != ''">and f.status=#{status}</if></where> order by f.id desc</select>
+  <select id="findFosteringById" resultType="map">select * from pet_fostering where id=#{id}</select>
+  <insert id="insertFostering">insert into pet_fostering(user_id,pet_name,pet_type,start_date,end_date,notes,status) values(#{userId},#{petName},#{petType},#{startDate},#{endDate},#{notes},#{status})</insert>
+  <update id="assignFosteringRoom">update pet_fostering set room_id=#{roomId},status='BOARDING' where id=#{id}</update>
+  <update id="completeFostering">update pet_fostering set status='COMPLETED' where id=#{id}</update>
+  <update id="updateFosteringStatus">update pet_fostering set status=#{status} where id=#{id}</update>
+
+  <select id="selectProducts" resultType="map">select * from pet_product
+    <where><if test="status != null and status != ''">and status=#{status}</if><if test="keyword != null and keyword != ''">and (name like concat('%',#{keyword},'%') or category like concat('%',#{keyword},'%'))</if></where> order by id desc</select>
+  <select id="findProductById" resultType="map">select * from pet_product where id=#{id}</select>
+  <insert id="insertProduct">insert into pet_product(name,category,price,stock,image,description,status) values(#{name},#{category},#{price},#{stock},#{image},#{description},#{status})</insert>
+  <update id="updateProduct">update pet_product set name=#{name},category=#{category},price=#{price},stock=#{stock},image=#{image},description=#{description},status=#{status} where id=#{id}</update>
+  <update id="updateProductStock">update pet_product set stock=#{stock} where id=#{id}</update>
+  <delete id="deleteProduct">delete from pet_product where id=#{id}</delete>
+
+  <select id="selectOrders" resultType="map">select o.*,u.nickname as userName from pet_order o left join sys_user u on o.user_id=u.id
+    <where><if test="userId != null">and o.user_id=#{userId}</if><if test="status != null and status != ''">and o.status=#{status}</if></where> order by o.id desc</select>
+  <select id="findOrderById" resultType="map">select * from pet_order where id=#{id}</select>
+  <insert id="insertOrder">insert into pet_order(order_no,user_id,product_id,product_name,product_image,quantity,total_amount,receiver_name,receiver_phone,receiver_address,status) values(#{orderNo},#{userId},#{productId},#{productName},#{productImage},#{quantity},#{totalAmount},#{receiverName},#{receiverPhone},#{receiverAddress},#{status})</insert>
+  <update id="shipOrder">update pet_order set status='SHIPPED',ship_time=now() where id=#{id} and status='PENDING_SHIPMENT'</update>
+  <update id="receiveOrder">update pet_order set status='RECEIVED',receive_time=now() where id=#{id} and user_id=#{userId} and status='SHIPPED'</update>
+
+  <select id="selectStrayReports" resultType="map">select s.*,u.nickname as userName from stray_report s left join sys_user u on s.user_id=u.id
+    <where><if test="userId != null">and s.user_id=#{userId}</if><if test="status != null and status != ''">and s.status=#{status}</if></where> order by s.id desc</select>
+  <select id="findStrayReportById" resultType="map">select * from stray_report where id=#{id}</select>
+  <insert id="insertStrayReport">insert into stray_report(user_id,title,location,description,image,contact,status) values(#{userId},#{title},#{location},#{description},#{image},#{contact},'PENDING')</insert>
+  <update id="processStrayReport">update stray_report set status='PROCESSED',result_remark=#{remark},rescued_pet_id=#{petId},process_time=now() where id=#{id}</update>
+
+  <select id="selectAnnouncements" resultType="map">select * from sys_announcement <where><if test="status != null and status != ''">status=#{status}</if></where> order by id desc</select>
+  <select id="findAnnouncementById" resultType="map">select * from sys_announcement where id=#{id}</select>
+  <insert id="insertAnnouncement">insert into sys_announcement(title,content,publisher,status) values(#{title},#{content},#{publisher},#{status})</insert>
+  <update id="updateAnnouncement">update sys_announcement set title=#{title},content=#{content},publisher=#{publisher},status=#{status} where id=#{id}</update>
+  <delete id="deleteAnnouncement">delete from sys_announcement where id=#{id}</delete>
+
+  <select id="dashboardStats" resultType="map">select
+    (select count(*) from pet) as petCount,
+    (select count(*) from pet where status='AVAILABLE') as availablePetCount,
+    (select count(*) from sys_user) as userCount,
+    (select count(*) from pet_adoption where status='PENDING') as pendingAdoptionCount,
+    (select count(*) from pet_fostering where status in ('PENDING','BOARDING')) as fosteringCount,
+    (select count(*) from pet_order where status='PENDING_SHIPMENT') as pendingOrderCount,
+    (select count(*) from stray_report where status='PENDING') as pendingStrayCount,
+    (select count(*) from pet_product) as productCount,
+    (select count(*) from pet_order) as orderCount
+  </select>
+  <select id="lastInsertId" resultType="long">select last_insert_id()</select>
+</mapper>
+

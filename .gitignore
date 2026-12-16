@@ -1,0 +1,15 @@
+# runtime
+logs/
+run/
+uploads/
+*.log
+
+# build outputs
+backend/target/
+frontend/node_modules/
+.idea/
+.vscode/
+*.iml
+*.swp
+.DS_Store
+Thumbs.db
