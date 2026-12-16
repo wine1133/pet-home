@@ -4,6 +4,15 @@
 
 ![首页](screenshots/public-landing.png)
 
+## 在线预览（GitHub Pages 静态演示）
+
+- 演示地址：<https://wine1133.github.io/pet-home/>
+- GitHub 仓库：<https://github.com/wine1133/pet-home>
+- 演示账号：管理员 `admin / 123456`，普通用户 `zhangsan / 123456`
+- 这是纯前端内存模拟演示：不依赖后端和数据库，所有点击操作在浏览器内完成，刷新页面后恢复演示数据；完整接口、MySQL、文件上传落盘和一键上网功能请按下方方式本地运行。
+
+![GitHub Pages 静态演示](screenshots/pages-static.png)
+
 ## 图片预览
 
 | 管理员 · 宠物信息 | 用户 · 流浪上报 |
@@ -114,6 +123,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-all.ps1
 
 构建结果：`backend\target\pet-home-1.0.0.jar`。前端静态文件会被复制到 `backend\src\main\resources\static`，随后打进 jar。
 
+生成 GitHub Pages 静态演示站点（输出到 `docs\`）：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-pages.ps1
+```
+
 说明：
 
 - 当前机器默认使用 `D:\java\jdk-17` 编译、Java 8 运行；项目编译目标为 1.8。
@@ -202,3 +217,5 @@ pet-home/
 
 **Q：数据库连接失败？**
 确认 MySQL 服务已启动、`pet_home` 已导入，账号密码默认是 `root/root`。可在启动前设置环境变量 `DB_USER`、`DB_PASSWORD`。
+
+
